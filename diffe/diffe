@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<body style="text-align:center;font-family:Arial">
+
+<h2>Diffie-Hellman Key Exchange</h2>
+
+<input id="p" placeholder="Prime (p)"><br><br>
+<input id="g" placeholder="Base (g)"><br><br>
+<input id="a" placeholder="Private key A"><br><br>
+<input id="b" placeholder="Private key B"><br><br>
+
+<button onclick="calc()">Generate Key</button>
+
+<p id="o"></p>
+
+<script>
+function modExp(base, exp, mod){
+ let res=1;
+ base%=mod;
+ while(exp>0){
+  if(exp%2==1) res=(res*base)%mod;
+  exp=Math.floor(exp/2);
+  base=(base*base)%mod;
+ }
+ return res;
+}
+
+function calc(){
+ let p = +document.getElementById("p").value;
+ let g = +document.getElementById("g").value;
+ let a = +document.getElementById("a").value;
+ let b = +document.getElementById("b").value;
+
+ let A = modExp(g,a,p);
+ let B = modExp(g,b,p);
+
+ let key1 = modExp(B,a,p);
+ let key2 = modExp(A,b,p);
+
+ document.getElementById("o").innerText =
+ "Public A = " + A +
+ "\nPublic B = " + B +
+ "\nShared Key A = " + key1 +
+ "\nShared Key B = " + key2;
+}
+</script>
+
+</body>
+</html>

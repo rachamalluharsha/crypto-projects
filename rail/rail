@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rail Fence Cipher Tool</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background: #f4f4f4;
+            padding: 40px;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 450px;
+            margin: auto;
+            box-shadow: 0 0 10px gray;
+        }
+        textarea, input {
+            width: 90%;
+            padding: 10px;
+            margin: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Rail Fence Cipher</h2>
+
+    <textarea id="inputText" placeholder="Enter your message"></textarea><br>
+
+    <input type="number" id="rails" placeholder="Enter number of rails"><br>
+
+    <button onclick="encrypt()">Encrypt</button>
+    <button onclick="decrypt()">Decrypt</button>
+
+    <h3>Output:</h3>
+    <textarea id="outputText" readonly></textarea>
+</div>
+
+<script>
+function encrypt() {
+    let text = document.getElementById("inputText").value;
+    let rails = parseInt(document.getElementById("rails").value);
+
+    if (rails <= 1) {
+        document.getElementById("outputText").value = text;
+        return;
+    }
+
+    let fence = [];
+    for (let i = 0; i < rails; i++) {
+        fence[i] = [];
+    }
+
+    let row = 0;
+    let direction = 1;
+
+    for (let char of text) {
+        fence[row].push(char);
+        row += direction;
+
+        if (row === 0 || row === rails - 1) {
+            direction *= -1;
+        }
+    }
+
+    let result = "";
+    for (let i = 0; i < rails; i++) {
+        result += fence[i].join("");
+    }
+
+    document.getElementById("outputText").value = result;
+}
+
+function decrypt() {
+    let text = document.getElementById("inputText").value;
+    let rails = parseInt(document.getElementById("rails").value);
+
+    if (rails <= 1) {
+        document.getElementById("outputText").value = text;
+        return;
+    }
+
+    let fence = Array.from({length: rails}, () => Array(text.length).fill('\n'));
+
+    let row = 0, direction = 1;
+
+    for (let i = 0; i < text.length; i++) {
+        fence[row][i] = '*';
+        row += direction;
+
+        if (row === 0 || row === rails - 1) {
+            direction *= -1;
+        }
+    }
+
+    let index = 0;
+    for (let i = 0; i < rails; i++) {
+        for (let j = 0; j < text.length; j++) {
+            if (fence[i][j] === '*' && index < text.length) {
+                fence[i][j] = text[index++];
+            }
+        }
+    }
+
+    let result = "";
+    row = 0;
+    direction = 1;
+
+    for (let i = 0; i < text.length; i++) {
+        result += fence[row][i];
+        row += direction;
+
+        if (row === 0 || row === rails - 1) {
+            direction *= -1;
+        }
+    }
+
+    document.getElementById("outputText").value = result;
+}
+</script>
+
+</body>
+</html>
